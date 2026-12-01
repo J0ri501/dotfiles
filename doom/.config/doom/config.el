@@ -35,6 +35,42 @@
          ((file-exists-p "/usr/bin/brave-browser") "/usr/bin/brave-browser")
          (t "/usr/bin/brave"))))
 
+;; === org-download (carga directa) ===
+(add-to-list 'load-path "/home/joris/.config/emacs/.local/straight/build-30.2/async")
+(add-to-list 'load-path "/home/joris/.config/emacs/.local/straight/build-30.2/org-download")
+(require 'async)
+(require 'org-download)
+(autoload 'org-download-clipboard "org-download" nil t)
+
+(setq org-download-method 'directory
+      org-download-image-dir "./images"
+      org-download-heading-lvl nil)
+
+(cond
+ ((executable-find "wl-paste")
+  (setq org-download-screenshot-method "wl-paste -t image/png > %s"))
+ ((executable-find "xclip"))
+ ((executable-find "xsel")
+  (setq org-download-screenshot-method "xsel --clipboard --output > %s"))
+ (t
+  (message "org-download: No se ha encontrado wl-paste, xclip ni xsel.")))
+
+(map! :map org-mode-map
+      :localleader
+      :desc "Pegar imagen desde portapapeles" "u" #'org-download-clipboard)
+
+;(after! org
+;  (setq org-yank-image-save-method "~/sdocs/Org/RoamNotes/attachments/drag_drop/"
+;        org-yank-dnd-method 'file-link))
+(after! org
+  (defun my/org-yank-image-dir ()
+    (let ((base "~/sdocs/Org/RoamNotes/attachments/"))
+      (read-directory-name "Guardar imagen en: " base base)))
+
+  (setq org-yank-image-save-method #'my/org-yank-image-dir
+        org-yank-image-file-name-function #'org-yank-image-read-filename
+        org-yank-dnd-method 'file-link))
+
 (map! :leader
       (:prefix ("n r" . "org-roam")
        :desc "Completion at point" "c" #'completion-at-point

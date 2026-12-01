@@ -42,7 +42,7 @@
 
 (unpin! org-roam)
 (package! org-roam-ui)
-
+(package! org-download)
 (package! org-superstar)
 (package! org-appear)
 (package! eradio)
